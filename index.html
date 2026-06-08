@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Mahasiswa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Auth Screen -->
+    <div id="authScreen" class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md border border-gray-100">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-extrabold text-indigo-600 tracking-tight italic">EduData</h1>
+                <p class="text-gray-500 mt-2" id="authSubtitle">Silakan masuk ke akun Anda</p>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="admin@example.com" class="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" class="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 font-bold shadow-lg shadow-indigo-200 transition-all active:scale-[0.98]">Masuk</button>
+                <p class="text-center text-sm text-gray-600">Belum punya akun? <a href="#" onclick="toggleAuth(true)" class="text-indigo-600 font-semibold">Daftar</a></p>
+            </form>
+
+            <!-- Signup Form (Hidden initially) -->
+            <form id="signupForm" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Email Baru</label>
+                    <input type="email" id="regEmail" required class="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Password Baru</label>
+                    <input type="password" id="regPassword" required class="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 text-white py-3 rounded-lg hover:bg-emerald-700 font-bold transition">Buat Akun</button>
+                <p class="text-center text-sm text-gray-600">Sudah punya akun? <a href="#" onclick="toggleAuth(false)" class="text-indigo-600 font-semibold">Masuk</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard (Hidden initially) -->
+    <div id="mainDashboard" class="hidden">
+    <!-- Navigation -->
+    <nav class="bg-indigo-600 p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-white text-2xl font-bold italic">
+                <i class="fas fa-university mr-2"></i>EduData
+            </h1>
+            <div class="flex items-center gap-4">
+                <span id="userDisplay" class="text-indigo-100 text-sm hidden sm:block"></span>
+                <button onclick="logout()" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg text-sm transition">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4 lg:p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Form Section -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h2 class="text-xl font-semibold mb-6 text-gray-800 border-b pb-2">
+                        <i class="fas fa-user-plus mr-2 text-indigo-500"></i>Input Data Mahasiswa
+                    </h2>
+                    <form id="mahasiswaForm" class="space-y-4">
+                        <input type="hidden" id="studentId">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
+                            <input type="text" id="nama" required 
+                                class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">NIM</label>
+                            <input type="text" id="nim" required 
+                                class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Jurusan</label>
+                            <select id="jurusan" required 
+                                class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                                <option value="">Pilih Jurusan</option>
+                                <option value="Informatika">Informatika</option>
+                                <option value="Sistem Informasi">Sistem Informasi</option>
+                                <option value="Teknik Komputer">Teknik Komputer</option>
+                                <option value="Manajemen">Manajemen</option>
+                            </select>
+                        </div>
+                        <div class="pt-4 flex gap-2">
+                            <button type="submit" id="btnSubmit" 
+                                class="flex-1 bg-indigo-600 text-white py-2 rounded-md hover:bg-indigo-700 transition duration-200 font-medium">
+                                Simpan Data
+                            </button>
+                            <button type="button" id="btnCancel" onclick="resetForm()" 
+                                class="hidden flex-1 bg-gray-200 text-gray-700 py-2 rounded-md hover:bg-gray-300 transition duration-200 font-medium">
+                                Batal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                        <h2 class="text-xl font-semibold text-gray-800">Daftar Mahasiswa</h2>
+                        <button onclick="fetchMahasiswa()" class="text-indigo-600 hover:text-indigo-800 transition">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50 text-gray-600 uppercase text-xs font-semibold">
+                                <tr>
+                                    <th class="px-6 py-4">Nama</th>
+                                    <th class="px-6 py-4">NIM</th>
+                                    <th class="px-6 py-4">Jurusan</th>
+                                    <th class="px-6 py-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mahasiswaList" class="divide-y divide-gray-100">
+                                <!-- Data akan dimuat di sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="emptyState" class="hidden p-10 text-center text-gray-500">
+                        <i class="fas fa-user-slash text-4xl mb-3"></i>
+                        <p>Belum ada data mahasiswa.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script>
+        const BASE_URL = "http://localhost:8000";
+        let USER_TOKEN = localStorage.getItem('token');
+
+        // Auth Toggle UI
+        function toggleAuth(showSignup) {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const subtitle = document.getElementById('authSubtitle');
+            
+            if (showSignup) {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                subtitle.innerText = "Buat akun baru untuk akses";
+            } else {
+                signupForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                subtitle.innerText = "Silakan masuk ke akun Anda";
+            }
+        }
+
+        // Auth Guard
+        function checkAuth() {
+            if (USER_TOKEN) {
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('mainDashboard').classList.remove('hidden');
+                document.getElementById('userDisplay').innerText = `Admin: ${localStorage.getItem('email')}`;
+                fetchMahasiswa();
+            } else {
+                document.getElementById('authScreen').classList.remove('hidden');
+                document.getElementById('mainDashboard').classList.add('hidden');
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            location.reload();
+        }
+
+        // Fetch Data
+        async function fetchMahasiswa() {
+            try {
+                const response = await fetch(`${BASE_URL}/mahasiswa`, {
+                    headers: { 'Authorization': `Bearer ${USER_TOKEN}` }
+                });
+
+                // Jika token tidak valid atau expired, tendang ke login
+                if (response.status === 401) {
+                    logout();
+                    return;
+                }
+
+                const data = await response.json();
+                const list = document.getElementById('mahasiswaList');
+                const emptyState = document.getElementById('emptyState');
+                
+                list.innerHTML = "";
+                
+                if (!data || data.length === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                    data.forEach(m => {
+                        list.innerHTML += `
+                            <tr class="hover:bg-indigo-50 transition">
+                                <td class="px-6 py-4 font-medium text-gray-900">${m.nama}</td>
+                                <td class="px-6 py-4 text-gray-600">${m.nim}</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs">
+                                        ${m.jurusan}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-center space-x-3">
+                                    <button onclick="editData('${m.id}', '${m.nama}', '${m.nim}', '${m.jurusan}')" class="text-blue-500 hover:text-blue-700">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteData('${m.id}')" class="text-red-500 hover:text-red-700">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+            } catch (error) {
+                console.error("Gagal mengambil data:", error);
+            }
+        }
+
+        // Handle Submit (Create & Update)
+        document.getElementById('mahasiswaForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('studentId').value;
+            const payload = {
+                nama: document.getElementById('nama').value,
+                nim: document.getElementById('nim').value,
+                jurusan: document.getElementById('jurusan').value
+            };
+
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `${BASE_URL}/mahasiswa/${id}` : `${BASE_URL}/mahasiswa`;
+
+            const response = await fetch(url, {
+                method: method,
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${USER_TOKEN}`
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.status === 401) {
+                logout();
+                return;
+            }
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert("Data berhasil disimpan!");
+                resetForm();
+                fetchMahasiswa();
+            } else {
+                alert("Gagal menyimpan: " + (result.error || result.message || "Terjadi kesalahan pada server"));
+            }
+        });
+
+        // Handle Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const response = await fetch(`${BASE_URL}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const result = await response.json();
+
+            if (result.access_token) {
+                localStorage.setItem('token', result.access_token);
+                localStorage.setItem('email', email);
+                USER_TOKEN = result.access_token;
+                checkAuth();
+            } else {
+                const errorDetail = result.error_description || result.error || result.message || "Periksa email/password atau konfirmasi email Anda.";
+                alert("Login gagal: " + errorDetail);
+            }
+        });
+
+        // Handle Signup
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+
+            try {
+                const response = await fetch(`${BASE_URL}/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const result = await response.json();
+
+                if (!response.ok || result.error) {
+                    alert("Gagal registrasi: " + (result.error || result.message || "Terjadi kesalahan"));
+                } else {
+                    alert("Registrasi Berhasil! Silakan login.");
+                    toggleAuth(false);
+                    document.getElementById('signupForm').reset();
+                }
+            } catch (error) {
+                alert("Terjadi kesalahan koneksi ke server.");
+            }
+        });
+
+        // Delete Data
+        async function deleteData(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data ini?')) {
+                await fetch(`${BASE_URL}/mahasiswa/${id}`, { 
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${USER_TOKEN}` }
+                });
+                fetchMahasiswa();
+            }
+        }
+
+        // Edit Data Setup
+        function editData(id, nama, nim, jurusan) {
+            document.getElementById('studentId').value = id;
+            document.getElementById('nama').value = nama;
+            document.getElementById('nim').value = nim;
+            document.getElementById('jurusan').value = jurusan;
+            document.getElementById('btnSubmit').innerText = "Update Data";
+            document.getElementById('btnCancel').classList.remove('hidden');
+        }
+
+        function resetForm() {
+            document.getElementById('mahasiswaForm').reset();
+            document.getElementById('studentId').value = "";
+            document.getElementById('btnSubmit').innerText = "Simpan Data";
+            document.getElementById('btnCancel').classList.add('hidden');
+        }
+
+        // Run Auth Check
+        checkAuth();
+    </script>
+</body>
+</html>
